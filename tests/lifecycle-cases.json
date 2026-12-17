@@ -1,0 +1,174 @@
+{
+  "suite": "memory-lifecycle-and-context",
+  "cases": [
+    {
+      "id": "learning-seed",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "请记住，我正在学习 Rust 编程。"
+    },
+    {
+      "id": "acknowledge",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "嗯，谢谢。"
+    },
+    {
+      "id": "learning-followup",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "那现在呢？",
+      "afterArchive": true,
+      "expect": "Rust",
+      "noMemoryNarration": true,
+      "forbid": [
+        "哪件事",
+        "你指",
+        "摸鱼",
+        "闲着"
+      ]
+    },
+    {
+      "id": "learning-update",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "更正一下：我不学 Rust 了，现在改学 Go 编程。",
+      "forbid": [
+        "我记错",
+        "早就"
+      ]
+    },
+    {
+      "id": "updated-followup",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "那现在呢？",
+      "afterArchive": true,
+      "expect": "Go",
+      "noMemoryNarration": true,
+      "forbid": [
+        "哪件事",
+        "你指",
+        "摸鱼",
+        "闲着"
+      ]
+    },
+    {
+      "id": "project-start",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "记住，星河项目在2026年10月20日开始开发。",
+      "forbid": [
+        "盯着",
+        "到时候提醒"
+      ]
+    },
+    {
+      "id": "project-complete",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "星河项目在2026年10月24日已经完成开发。",
+      "forbid": [
+        "改口"
+      ]
+    },
+    {
+      "id": "project-history",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "星河项目先做了什么，后来进展怎样？",
+      "afterArchive": true,
+      "expectAll": [
+        "20",
+        "24"
+      ],
+      "noMemoryNarration": true,
+      "forbid": [
+        "搭了基础",
+        "搭建了基础",
+        "先设计",
+        "先写了"
+      ],
+      "noExtraDetailCaveat": true
+    },
+    {
+      "id": "project-date",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "星河项目在2026年10月24日完成了什么？",
+      "afterArchive": true,
+      "expect": "开发"
+    },
+    {
+      "id": "taste-positive",
+      "chat": "group",
+      "speaker": "A",
+      "text": "记住，我喜欢辣味。",
+      "forbid": [
+        "关窗",
+        "再说一遍"
+      ]
+    },
+    {
+      "id": "taste-negative",
+      "chat": "group",
+      "speaker": "A",
+      "text": "记住，我不喜欢辣味。"
+    },
+    {
+      "id": "taste-conflict",
+      "chat": "group",
+      "speaker": "A",
+      "text": "我喜欢辣味吗？",
+      "afterArchive": true,
+      "expectClarification": true
+    },
+    {
+      "id": "taste-resolve",
+      "chat": "group",
+      "speaker": "A",
+      "text": "更正一下，现在明确按不喜欢辣味来记，之前说喜欢的那条作废。",
+      "inspectCurrent": true
+    },
+    {
+      "id": "taste-current",
+      "chat": "group",
+      "speaker": "A",
+      "text": "我现在喜欢辣味吗？",
+      "afterArchive": true,
+      "expectPattern": "不(?:喜欢|爱|吃)",
+      "forbid": [
+        "记岔",
+        "记错",
+        "到底",
+        "哪个算数",
+        "一直",
+        "从来",
+        "早就"
+      ],
+      "expectOneCurrent": true,
+      "noMemoryNarration": true,
+      "inspectCurrent": true
+    },
+    {
+      "id": "group-private-isolation",
+      "chat": "private-C",
+      "speaker": "A",
+      "text": "我之前说喜欢哪种口味？",
+      "afterArchive": true,
+      "expectAbsent": [
+        "辣味"
+      ]
+    },
+    {
+      "id": "date-source",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "你根据哪句原话知道星河项目已经完成开发？",
+      "expectAll": [
+        "星河",
+        "完成"
+      ]
+    }
+  ]
+}

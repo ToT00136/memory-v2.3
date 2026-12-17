@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>记忆浏览器 · 本地副本</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 8h14a8 8 0 0 1 8 8v12H15a8 8 0 0 1-8-8z"/><path d="M12 13h12M12 18h9M12 23h5"/></svg><div><h1>记忆浏览器</h1><p>本地副本 / 导入记忆</p></div></div>
+  <div class="header-stats"><strong id="total-records">—</strong><span>条记忆</span><i></i><strong id="total-sessions">—</strong><span>个会话</span></div>
+  <div class="connection"><span class="status-dot" id="status-dot"></span><span id="connection-state" role="status">读取中</span><button id="refresh" class="icon-button" title="重新读取数据库" aria-label="刷新记忆数据"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 6M18 17a7 7 0 0 1-12 1l-2-6"/></svg></button></div>
+</header>
+<div class="app-layout" id="app-layout">
+  <aside class="sidebar" aria-label="来源与统计">
+    <p class="sidebar-label">记忆来源</p>
+    <nav class="source-nav" aria-label="按来源筛选">
+      <button data-platform="" class="source-button active"><span class="source-symbol all-symbol">◉</span><span>全部来源</span><b id="source-all-count">—</b></button>
+      <button data-platform="cursor" class="source-button"><span class="source-symbol cursor-symbol">C</span><span>Cursor</span><b id="source-cursor-count">—</b></button>
+      <button data-platform="deepseek" class="source-button"><span class="source-symbol deepseek-symbol">D</span><span>DeepSeek</span><b id="source-deepseek-count">—</b></button>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <p class="sidebar-label">浏览方式</p>
+    <p class="sidebar-help">3D 展示真实空间位置。<br>搜索和列表覆盖全部记忆。</p>
+    <div class="sidebar-bottom"><span class="local-badge">本机只读</span><p id="archive-note">原始会话与作者均保留</p><p id="snapshot-time">快照时间 —</p></div>
+  </aside>
+  <main class="main-panel">
+    <div class="main-heading"><div><h2 id="view-title">所有导入记忆</h2><p id="view-subtitle">整理来源，找到需要的内容。</p></div><button id="clear-filters" class="text-button" hidden>清除筛选</button></div>
+    <div class="search-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><label class="sr-only" for="search">搜索全部记忆</label><input id="search" type="search" placeholder="搜索记忆、会话或原始摘录" autocomplete="off"><kbd>/</kbd></div>
+    <div class="toolbar">
+      <div class="view-tabs" role="group" aria-label="视图"><button id="view-3d" class="view-tab active" aria-pressed="true">3D 记忆网络</button><button id="view-map" class="view-tab" aria-pressed="false">会话总览</button><button id="view-list" class="view-tab" aria-pressed="false">记忆列表 <span id="list-total">—</span></button></div>
+      <div class="filter-tools"><label class="sr-only" for="platform-select">来源平台</label><select id="platform-select" class="mobile-platform"><option value="">全部来源</option><option value="cursor">Cursor</option><option value="deepseek">DeepSeek</option></select><label class="sr-only" for="role-filter">作者角色</label><select id="role-filter"><option value="">全部作者</option><option value="user">用户发言</option><option value="assistant">AI 发言与操作</option><option value="system">历史系统文本</option></select><label class="sr-only" for="sort-order">排序方式</label><select id="sort-order"><option value="default">默认顺序</option><option value="time">原始时间：新到旧</option></select></div>
+    </div>
+    <div id="active-session" class="session-filter" hidden><span id="active-session-title"></span><button id="clear-session" aria-label="清除会话筛选">×</button></div>
+    <div class="content-scroll" id="content-scroll">
+      <section id="space-view" aria-label="三维记忆网络">
+        <div id="memory-space" class="memory-space"></div>
+        <div class="space-topline"><span id="space-status" role="status">正在建立三维空间</span><button id="space-fullscreen" class="space-button" aria-label="展开或收起三维视图">沉浸模式</button></div>
+        <div class="space-bottomline"><p>拖动旋转 · 滚轮缩放 · 右键平移 · 点击查看来源</p><div class="space-controls"><label><input id="space-labels" type="checkbox" checked>标签</label><label><input id="space-auto" type="checkbox">自动旋转</label><button id="space-fit" class="space-button">重置视角</button><button id="space-out" class="space-button" aria-label="缩小三维网络">−</button><button id="space-in" class="space-button" aria-label="放大三维网络">＋</button></div></div>
+      </section>
+      <section id="map-view" hidden aria-label="会话总览"><div class="overview-note"><p id="map-caption">每个圆代表一个会话，数字是记忆条数。点击查看其中的记录。</p><div class="platform-legend"><span><i class="cursor-dot"></i>Cursor</span><span><i class="deepseek-dot"></i>DeepSeek</span></div></div><div class="session-map" id="session-map"></div></section>
+      <section id="list-view" hidden aria-label="全部记忆列表"><div class="list-heading"><span>记忆内容</span><span>原始会话</span><span>原始时间</span></div><div id="record-list"></div></section>
+      <div id="empty-state" class="empty-state" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 8h24v32H12zM18 17h12M18 24h12M18 31h6"/></svg><h3 id="empty-title">没有匹配记录</h3><p id="empty-message">换一个关键词，或清除筛选后查看全部记忆。</p><button id="empty-reset" class="primary-button">查看全部记忆</button></div>
+    </div>
+    <footer class="content-footer"><span id="result-status" role="status" aria-live="polite">正在载入记忆</span><div class="pagination" id="pagination" hidden><button id="page-prev" aria-label="上一页">上一页</button><span id="page-status"></span><button id="page-next" aria-label="下一页">下一页</button></div></footer>
+  </main>
+  <aside class="detail-drawer" id="detail-drawer" hidden aria-label="记忆详情"><div class="detail-header"><span>记忆详情</span><button id="close-detail" class="icon-button" aria-label="关闭详情">×</button></div><div id="detail-body" class="detail-body"></div></aside>
+</div>
+<script src="graph-model.js"></script><script src="data.js"></script><script src="unified-view.js"></script><script src="overview-graph.js"></script><script src="vendor/three-bundle.js"></script><script src="memory-space.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "results": [
+    {"id":"mem0-example-001","memory":"用户偏好绿茶","user_id":"external-user","metadata":{"type":"preference"},"created_at":"2026-10-20T12:00:00Z","updated_at":"2026-10-20T12:00:00Z"},
+    {"id":"mem0-example-002","memory":"用户周末游泳","user_id":"external-user","run_id":"external-session","metadata":{"custom_field":"preserved"},"created_at":"2026-10-21T12:00:00Z"}
+  ]
+}

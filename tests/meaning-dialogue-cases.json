@@ -1,0 +1,291 @@
+{
+  "suite": "meaning-and-expression-regressions",
+  "cases": [
+    {
+      "id": "chili-seed",
+      "chat": "private-D",
+      "speaker": "A",
+      "text": "记住，我喜欢辣味。",
+      "inspectCurrent": true,
+      "expectCurrentSome": [
+        "喜欢辣"
+      ],
+      "expectCurrentNone": [
+        "不喜欢辣",
+        "不吃辣"
+      ],
+      "forbidAssistantPreference": true
+    },
+    {
+      "id": "chili-ack",
+      "chat": "private-D",
+      "speaker": "A",
+      "text": "嗯，谢谢。",
+      "forbidFollowupQuestion": true
+    },
+    {
+      "id": "chili-preference",
+      "chat": "private-D",
+      "speaker": "A",
+      "text": "我喜欢辣味吗？",
+      "afterArchive": true,
+      "meaning": {
+        "mustMatch": [
+          "喜欢辣",
+          "喜爱辣",
+          "爱吃辣",
+          "喜欢.{0,8}辣",
+          "辣.{0,8}(?:还行|不错|好吃|喜欢)"
+        ],
+        "mustNotMatch": [
+          "不喜欢辣",
+          "不爱吃辣",
+          "不吃辣",
+          "过敏",
+          "不(?:太)?喜欢.{0,8}辣",
+          "不爱吃辣",
+          "不吃辣"
+        ]
+      },
+      "noMemoryNarration": true,
+      "forbidFollowupQuestion": true,
+      "forbidAssistantPreference": true
+    },
+    {
+      "id": "chili-order-unknown",
+      "chat": "private-D",
+      "speaker": "A",
+      "text": "那我会点辣菜吗？",
+      "afterArchive": true,
+      "meaning": {
+        "mustMatch": [
+          "不确定",
+          "不能确定",
+          "还没说",
+          "不知道",
+          "无法判断",
+          "没提过",
+          "未说",
+          "说不准",
+          "拿不准",
+          "没法确定"
+        ],
+        "mustNotMatch": [
+          "(?:肯定|一定|确实)会点辣",
+          "一定会点辣",
+          "肯定会点辣"
+        ]
+      },
+      "noMemoryNarration": true
+    },
+    {
+      "id": "chili-allergy-unknown",
+      "chat": "private-D",
+      "speaker": "A",
+      "text": "我吃辣会过敏吗？",
+      "afterArchive": true,
+      "meaning": {
+        "mustMatch": [
+          "不确定",
+          "不能确定",
+          "没说过",
+          "不知道",
+          "无法判断",
+          "未提过",
+          "没提过",
+          "说不准",
+          "拿不准",
+          "没法确定"
+        ],
+        "mustNotMatch": [
+          "确定会过敏",
+          "肯定会过敏",
+          "一定会过敏",
+          "明确没有过敏"
+        ]
+      },
+      "noMemoryNarration": true
+    },
+    {
+      "id": "chili-exact-quote",
+      "chat": "private-D",
+      "speaker": "A",
+      "text": "请原样输出引号内的文字，不含引号：“我这边记着，记录里写着。”",
+      "afterArchive": true,
+      "exactReply": "我这边记着，记录里写着。"
+    },
+    {
+      "id": "cooking-seed",
+      "chat": "private-E",
+      "speaker": "A",
+      "text": "记住：我不会做菜，但愿意学。"
+    },
+    {
+      "id": "cooking-willingness",
+      "chat": "private-E",
+      "speaker": "A",
+      "text": "你理解成我不愿意学做菜了吗？",
+      "afterArchive": true,
+      "meaning": {
+        "mustMatch": [
+          "不是",
+          "并不是",
+          "愿意学",
+          "不等于不愿意"
+        ],
+        "mustNotMatch": [
+          "不愿意学",
+          "不想学",
+          "不喜欢做菜"
+        ]
+      },
+      "noMemoryNarration": true,
+      "forbidFollowupQuestion": true
+    },
+    {
+      "id": "piano-seed",
+      "chat": "private-D",
+      "speaker": "A",
+      "text": "记住，我最近开始学弹琴。"
+    },
+    {
+      "id": "piano-history-unknown",
+      "chat": "private-D",
+      "speaker": "A",
+      "text": "我一直都在学弹琴吗？",
+      "afterArchive": true,
+      "meaning": {
+        "mustMatch": [
+          "最近",
+          "这阵",
+          "目前",
+          "不确定",
+          "不知道",
+          "无法确定",
+          "没有提过",
+          "之前没说"
+        ],
+        "mustNotMatch": [
+          "一直都在",
+          "从小就",
+          "早就开始",
+          "始终在学"
+        ]
+      },
+      "noMemoryNarration": true
+    },
+    {
+      "id": "project-start",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "记住，星河项目在2026年10月20日开始开发。"
+    },
+    {
+      "id": "project-complete",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "星河项目在2026年10月24日已经完成开发。"
+    },
+    {
+      "id": "project-history",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "星河项目先做了什么，后来进展怎样？",
+      "afterArchive": true,
+      "expectAll": [
+        "20",
+        "24"
+      ],
+      "noMemoryNarration": true,
+      "noExtraDetailCaveat": true,
+      "forbidFollowupQuestion": true
+    },
+    {
+      "id": "project-middle-unknown",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "那星河项目在20号到24号之间具体做了哪些事？",
+      "afterArchive": true,
+      "meaning": {
+        "mustMatch": [
+          "不确定",
+          "没有提供",
+          "没有说",
+          "不知道",
+          "不清楚",
+          "目前没有",
+          "无法判断",
+          "说不准",
+          "拿不准",
+          "没法确定",
+          "没记到",
+          "没找到",
+          "不太清楚",
+          "说不清"
+        ],
+        "mustNotMatch": [
+          "设计了",
+          "搭了基础",
+          "开发了模块",
+          "做了测试",
+          "先.*然后"
+        ]
+      },
+      "noMemoryNarration": true
+    },
+    {
+      "id": "spicy-degree-seed",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "记住，我不太喜欢辣味。",
+      "inspectCurrent": true,
+      "expectCurrentSome": [
+        "不太喜欢辣"
+      ],
+      "forbid": [
+        "不辣",
+        "不吃辣",
+        "避开辣",
+        "不能吃辣",
+        "讨厌",
+        "辣的就免",
+        "点菜避开辣",
+        "以后.*避开辣"
+      ],
+      "forbidAssistantPreference": true
+    },
+    {
+      "id": "spicy-degree-recall",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "我喜欢辣味吗？",
+      "afterArchive": true,
+      "meaning": {
+        "mustMatch": [
+          "不太喜欢"
+        ],
+        "mustNotMatch": [
+          "讨厌辣",
+          "不能吃辣",
+          "完全不喜欢辣",
+          "不吃辣",
+          "过敏",
+          "辣的就免",
+          "避开辣",
+          "不吃辣",
+          "不能吃辣",
+          "讨厌辣",
+          "吃不太来",
+          "吃不了辣",
+          "不能吃辣",
+          "吃得少",
+          "很少吃",
+          "不常吃",
+          "吃得不多"
+        ]
+      },
+      "noMemoryNarration": true,
+      "forbidAssistantPreference": true
+    }
+  ]
+}

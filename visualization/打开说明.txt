@@ -1,0 +1,13 @@
+记忆可视化面板
+
+本目录提供浏览器界面和 Windows 启动器源码。公开仓库不包含个人记忆数据、预编译程序或离线导出。仅打开 HTML 无法加载个人会话。
+
+如果已经有兼容的本地数据库，从仓库根目录运行只读服务。请把下方文件路径换成自己的数据库副本路径。
+
+python -m services.MemoryGraphService --db /path/to/memory.sqlite3 --port 5033
+
+在浏览器访问 http://127.0.0.1:5033/ 。界面支持拖动旋转、滚轮缩放、右键平移和点选节点查看来源。使用完成后按 Ctrl+C 关闭服务。
+
+旧版 Windows 启动器默认查找 platform/state/memory/memory.sqlite3，并使用项目内的运行时或本地资产配置。独立的 v2 HTTP 服务需要单独配置图谱读取接口，详见 docs/v2.3-design/DELIVERY-GUIDE.md。
+
+请勿将本地数据库、审计记录、展示真实会话的截图或 offline-memory.js 提交到仓库。

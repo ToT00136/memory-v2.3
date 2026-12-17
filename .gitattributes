@@ -1,0 +1,6 @@
+# Frozen oracles are byte contracts, including their original mixed newlines.
+tests/fixtures/memory-candidate-baseline/** -text
+tests/fixtures/memory-three-channel-baseline/** -text
+# These fixtures and controlled source mutations explicitly use LF.
+tests/fixtures/memory-context/*.txt text eol=lf
+platform/components/qq-bridge/src/core/receipt-correlation.js text eol=lf

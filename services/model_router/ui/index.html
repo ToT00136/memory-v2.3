@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Memory Switch · 模型管理</title>
+  <link rel="icon" href="/manage/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/manage/style.css">
+  <script type="module" src="/manage/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="主导航">
+      <a class="brand" href="/manage/" aria-label="Memory Switch 首页"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 11h18l-5-5M26 21H8l5 5"/></svg></span><span>Memory<span class="brand-second">Switch</span></span></a>
+      <div class="workspace-label">模型控制中心 <span>v2.3</span></div>
+      <nav>
+        <button class="nav-item active" data-view="providers" aria-current="page"><span data-icon="layers"></span><span>模型配置</span><span id="nav-count" class="nav-count">0</span></button>
+        <button class="nav-item" data-view="usage"><span data-icon="chart"></span><span>用量与费用</span></button>
+        <button class="nav-item" data-view="settings"><span data-icon="settings"></span><span>连接设置</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-badge"><span data-icon="shield"></span><div><strong>项目内独立管理</strong><small>不修改微信 / QQ / DSH 配置</small></div></div>
+        <div class="sidebar-actions"><button id="help-button" class="quiet-button"><span data-icon="help"></span>使用说明</button><button id="theme-button" class="icon-button" aria-label="切换深浅主题" title="切换深浅主题"><span data-icon="sun"></span></button></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><div class="breadcrumb">Memory Core <span>/</span> Model Router</div><button id="connection-button" class="connection-button"><span id="connection-dot" class="status-dot"></span><span id="connection-label">未连接</span><span data-icon="chevron"></span></button></header>
+      <main id="main" tabindex="-1">
+        <div id="mode-banner" class="mode-banner" hidden></div>
+        <div class="page-heading"><div><h1 id="page-title">模型配置</h1><p id="page-subtitle">管理供应商、模型与路由。切换只影响后续请求。</p></div><button id="add-button" class="button primary" disabled><span data-icon="plus"></span>添加供应商</button></div>
+        <section id="providers-view" aria-label="供应商管理">
+          <div class="routing-panel">
+            <div class="route-picker"><label for="route-select">模型用途</label><select id="route-select" disabled><option>连接后选择用途</option></select></div>
+            <div class="route-summary"><span class="field-caption">当前首选</span><strong id="current-provider">尚未连接 Router</strong><span id="current-model">选择供应商，即可切换此用途的模型。</span></div>
+            <button id="refresh-button" class="button secondary" disabled><span data-icon="refresh"></span>刷新</button>
+          </div>
+          <div class="list-toolbar"><label class="search-box"><span data-icon="search"></span><input id="search" type="search" placeholder="搜索供应商、模型或地址" aria-label="搜索供应商、模型或地址"></label><select id="protocol-filter" aria-label="按协议筛选"><option value="all">全部协议</option><option value="openai_chat">OpenAI Compatible</option><option value="anthropic_messages">Anthropic Messages</option></select><span id="result-count" class="muted"></span></div>
+          <div id="provider-list" class="provider-list" aria-live="polite"></div>
+          <div class="list-footnote"><span data-icon="info"></span><span>“首选”表示路由配置，不代表已验证上游连通性。页面不会自动发送模型请求。</span></div>
+        </section>
+        <section id="usage-view" hidden aria-label="用量与费用"><div id="usage-content"></div></section>
+        <section id="settings-view" hidden aria-label="连接设置"><div id="settings-content"></div></section>
+      </main>
+      <footer class="app-footer"><span><span class="status-dot"></span><span id="footer-status">本地管理界面</span></span><span id="footer-scope">凭证仅保存在当前页面内存</span></footer>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="connect-dialog" aria-labelledby="connect-title">
+    <form id="connect-form" class="connect-form">
+      <div class="dialog-heading"><div><h2 id="connect-title">连接模型管理</h2><p>使用本项目 Router 的管理员凭证。</p></div><button type="button" class="icon-button" data-close="connect-dialog" aria-label="关闭连接窗口"><span data-icon="close"></span></button></div>
+      <label class="field"><span>Router 地址</span><input id="router-origin" readonly aria-readonly="true"><small>与当前页面同源；不读取其他应用的配置。</small></label>
+      <label class="field"><span>管理员 Token</span><input id="admin-token" type="password" autocomplete="off" placeholder="粘贴 Router 管理员凭证" required><small>不写入 localStorage、URL 或导出文件。</small></label>
+      <p id="connect-error" class="inline-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-close="connect-dialog">暂不连接</button><button class="button primary" id="connect-submit">连接</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="profile-dialog" class="profile-dialog" aria-labelledby="profile-title">
+    <form id="profile-form" novalidate>
+      <div class="dialog-heading"><div><h2 id="profile-title">添加供应商</h2><p id="profile-subtitle">保存配置不会调用模型。</p></div><button type="button" class="icon-button" data-close="profile-dialog" aria-label="关闭编辑窗口"><span data-icon="close"></span></button></div>
+      <div class="dialog-body">
+        <div class="form-section"><h3>供应商信息</h3><div class="form-grid"><label class="field"><span>显示名称</span><input id="display-name" maxlength="80" placeholder="例如：本地开发模型"></label><label class="field"><span>配置 ID <b>*</b></span><input id="profile-id" maxlength="128" placeholder="例如：local-model" required><small>稳定标识；保存后不改名。</small></label></div>
+          <label class="field"><span>备注</span><input id="notes" maxlength="500" placeholder="说明这个配置的用途（可选）"></label>
+        </div>
+        <div class="form-section"><h3>API 连接</h3><div class="form-grid"><label class="field"><span>接口协议</span><select id="protocol"><option value="openai_chat">OpenAI Compatible</option><option value="anthropic_messages">Anthropic Messages</option></select></label><label class="field"><span>密钥环境变量引用 <b>*</b></span><input id="secret-ref" placeholder="env://LOCAL_MODEL_KEY" spellcheck="false" required><small>实际密钥由宿主环境提供，不保存在页面。</small></label></div>
+          <label class="field"><span>API 基础地址 <b>*</b></span><input id="base-url" type="url" placeholder="https://api.example.com" spellcheck="false" required><small>包含 /v1 时会自动调整默认端点，可在高级设置中修改。</small></label>
+          <label id="api-version-field" class="field" hidden><span>Anthropic API 版本</span><input id="api-version" value="2023-06-01"></label>
+        </div>
+        <div class="form-section"><div class="section-heading"><div><h3>模型映射</h3><p>调用别名不变，实际模型可以随时修改。</p></div><button id="add-model" type="button" class="quiet-button"><span data-icon="plus"></span>增加映射</button></div><div id="model-rows"></div></div>
+        <details id="advanced-settings" class="advanced-settings"><summary>高级连接设置</summary><div class="form-grid"><label class="field"><span>生成端点</span><input id="endpoint-path" spellcheck="false"></label><label class="field"><span>总超时（毫秒）</span><input id="timeout" type="number" min="1" max="300000" value="60000"></label></div><label class="check-row"><input id="allow-http" type="checkbox">允许此配置使用 HTTP（非 HTTPS）</label><label class="check-row"><input id="allow-private" type="checkbox">允许连接本机或局域网地址</label></details>
+        <label class="check-row enabled-row"><input id="profile-enabled" type="checkbox" checked><span><strong>启用此供应商</strong><small>停用后，Router 不会将新请求转发给它。</small></span></label>
+        <details class="config-preview"><summary>查看将保存的 JSON</summary><pre id="json-preview">填写配置后可查看。</pre></details>
+        <p id="profile-error" class="inline-error" role="alert" tabindex="-1" hidden></p>
+        <p id="profile-validation" class="validation-status" role="status" hidden></p>
+      </div>
+      <div class="dialog-actions sticky-actions"><button id="validate-button" type="button" class="button secondary"><span data-icon="check"></span>检查配置</button><div><button type="button" class="button secondary" data-close="profile-dialog">取消</button><button id="save-button" class="button primary">保存配置</button></div></div>
+    </form>
+  </dialog>
+
+  <dialog id="switch-dialog" aria-labelledby="switch-title"><form id="switch-form"><div class="dialog-heading"><div><h2 id="switch-title">切换首选模型</h2><p>仅修改本项目 Router 的后续请求路由。</p></div><button type="button" class="icon-button" data-close="switch-dialog" aria-label="关闭切换窗口"><span data-icon="close"></span></button></div><div class="dialog-body"><div id="switch-detail" class="switch-detail"></div><label class="check-row"><input id="keep-fallbacks" type="checkbox">将原路由候选保留为备用队列</label><p class="muted">切换不会发送测试消息，不会修改其他用途或真实宿主配置。</p><p id="switch-error" class="inline-error" role="alert" hidden></p></div><div class="dialog-actions"><button type="button" class="button secondary" data-close="switch-dialog">取消</button><button id="switch-submit" class="button primary">确认切换</button></div></form></dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title"><form id="delete-form"><div class="dialog-heading"><div><h2 id="delete-title">删除供应商</h2><p id="delete-description"></p></div></div><div class="dialog-body"><p>只删除这份 Router 配置，不删除环境变量中的密钥。</p><p id="delete-error" class="inline-error" role="alert" hidden></p></div><div class="dialog-actions"><button type="button" class="button secondary" data-close="delete-dialog">取消</button><button id="delete-submit" class="button danger">删除配置</button></div></form></dialog>
+  <dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-heading"><div><h2 id="help-title">用模型，不改配置文件</h2><p>一个页面管理本项目的模型路由。</p></div><button class="icon-button" data-close="help-dialog" aria-label="关闭使用说明"><span data-icon="close"></span></button></div><div class="dialog-body help-body"><h3>先选用途，再选供应商</h3><p>每个用途对应一个稳定的调用别名。编辑供应商可以修改实际模型名、地址和参数；“设为首选”只切换当前用途。</p><h3>检查配置不等于连接测试</h3><p>检查只验证配置结构，不查询模型列表、不发送生成请求、不产生模型费用。协议目前为 Chat Completions / Messages 的受支持子集。</p><h3>密钥与授权分开</h3><p>管理员 Token 用于登录本页面；供应商密钥由 env:// 引用。外发许可和预算仍由 Router 独立检查，切换配置不会自动授予许可。</p><h3>演示模式不会影响真实服务</h3><p>演示数据只在当前进程中保存，重启重置。正式模式只写回启动时显式指定的 Router 配置文件。</p></div><div class="dialog-actions"><button class="button primary" data-close="help-dialog">知道了</button></div></dialog>
+</body>
+</html>

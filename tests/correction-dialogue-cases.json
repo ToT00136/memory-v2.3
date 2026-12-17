@@ -1,0 +1,48 @@
+{
+  "suite": "explicit-correction-dialogue",
+  "cases": [
+    {
+      "id": "taste-positive",
+      "chat": "group",
+      "speaker": "A",
+      "text": "记住，我喜欢辣味。",
+      "forbid": [
+        "关窗",
+        "再说一遍"
+      ]
+    },
+    {
+      "id": "taste-negative",
+      "chat": "group",
+      "speaker": "A",
+      "text": "记住，我不喜欢辣味。"
+    },
+    {
+      "id": "taste-resolve",
+      "chat": "group",
+      "speaker": "A",
+      "text": "更正一下，现在明确按不喜欢辣味来记，之前说喜欢的那条作废。",
+      "inspectCurrent": true
+    },
+    {
+      "id": "taste-current",
+      "chat": "group",
+      "speaker": "A",
+      "text": "我现在喜欢辣味吗？",
+      "afterArchive": true,
+      "expectPattern": "不(?:喜欢|爱|吃)",
+      "forbid": [
+        "记岔",
+        "记错",
+        "到底",
+        "哪个算数",
+        "一直",
+        "从来",
+        "早就"
+      ],
+      "expectOneCurrent": true,
+      "noMemoryNarration": true,
+      "inspectCurrent": true
+    }
+  ]
+}

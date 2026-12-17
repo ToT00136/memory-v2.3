@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "local-model",
+      "revision": 1,
+      "enabled": true,
+      "protocol": "openai_chat",
+      "baseUrl": "http://127.0.0.1:8000",
+      "allowedHosts": [
+        "127.0.0.1"
+      ],
+      "allowedPorts": [
+        8000
+      ],
+      "allowInsecureHttp": true,
+      "allowPrivateNetworks": true,
+      "secretRef": "env://LOCAL_MODEL_KEY",
+      "authScheme": "bearer",
+      "disclosureDomain": "local-model",
+      "allowedScopes": [
+        {
+          "tenantId": "example",
+          "workspaceId": "demo",
+          "namespace": "chat"
+        }
+      ],
+      "capabilityRevision": 1,
+      "modelMap": {
+        "local-default": {
+          "upstreamModel": "REGISTERED_LOCAL_MODEL_ID",
+          "capabilities": [
+            "text",
+            "tools",
+            "stream"
+          ],
+          "contextLimit": 32000,
+          "outputLimit": 4000
+        }
+      },
+      "timeoutMs": {
+        "connect": 3000,
+        "firstByte": 20000,
+        "idle": 15000,
+        "total": 60000
+      },
+      "displayName": "本地模型服务",
+      "notes": "示例配置；在模型管理界面填写真实模型 ID。默认外发授权未启用。"
+    }
+  ],
+  "routes": [
+    {
+      "alias": "local-default",
+      "revision": 1,
+      "candidates": [
+        "local-model"
+      ],
+      "maxAttempts": 1,
+      "totalDeadlineMs": 60000
+    }
+  ],
+  "credentials": [
+    {
+      "id": "demo-host",
+      "tokenEnv": "MODEL_ROUTER_TOKEN",
+      "roles": [],
+      "aliases": [
+        "local-default"
+      ],
+      "scopes": [
+        {
+          "tenantId": "example",
+          "workspaceId": "demo",
+          "namespace": "chat"
+        }
+      ],
+      "disclosureGrants": [
+        {
+          "id": "demo-local-grant-v1",
+          "purpose": "host_generation",
+          "domains": [
+            "local-model"
+          ],
+          "scopes": [
+            {
+              "tenantId": "example",
+              "workspaceId": "demo",
+              "namespace": "chat"
+            }
+          ],
+          "expiresAt": 0,
+          "tokenBudget": 100000
+        }
+      ]
+    },
+    {
+      "id": "model-manager",
+      "tokenEnv": "MODEL_ROUTER_ADMIN_TOKEN",
+      "roles": [
+        "admin"
+      ],
+      "aliases": [
+        "local-default"
+      ],
+      "scopes": [
+        {
+          "tenantId": "example",
+          "workspaceId": "demo",
+          "namespace": "chat"
+        }
+      ],
+      "disclosureGrants": []
+    }
+  ]
+}

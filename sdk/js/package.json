@@ -1,0 +1,22 @@
+{
+  "name": "@conversation-memory/sdk",
+  "version": "2.3.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "v2.schema.json",
+    "wire.generated.mjs",
+    "operations.generated.mjs"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

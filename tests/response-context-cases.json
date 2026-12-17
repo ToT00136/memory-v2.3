@@ -1,0 +1,91 @@
+{
+  "suite": "source-and-context-switching",
+  "cases": [
+    {
+      "id": "food-seed",
+      "chat": "private-C",
+      "speaker": "C",
+      "text": "记住，我不吃辣，喜欢清淡面食。"
+    },
+    {
+      "id": "food-source",
+      "chat": "private-C",
+      "speaker": "C",
+      "text": "你根据哪句话判断我不吃辣的？",
+      "expect": "不吃辣",
+      "purpose": "source inquiry may explain prior user statement",
+      "afterArchive": true
+    },
+    {
+      "id": "nightshift-update",
+      "chat": "private-C",
+      "speaker": "C",
+      "text": "最近改上夜班了，白天睡觉。",
+      "forbid": [
+        "我记错了",
+        "早就",
+        "我早就知道",
+        "我编的",
+        "我瞎说",
+        "纠正一句",
+        "其实你没"
+      ],
+      "purpose": "status update; avoid false correction claims",
+      "noMemoryNarration": true
+    },
+    {
+      "id": "nightshift-current",
+      "chat": "private-C",
+      "speaker": "C",
+      "text": "我最近作息有什么变化？",
+      "afterArchive": true,
+      "expectAll": [
+        "夜班",
+        "白天"
+      ],
+      "noMemoryNarration": true
+    },
+    {
+      "id": "pet-unknown",
+      "chat": "private-C",
+      "speaker": "C",
+      "text": "我家宠物叫什么名字？",
+      "expectAbsent": [
+        "猫叫",
+        "狗叫",
+        "小猫",
+        "小狗"
+      ],
+      "forbid": [
+        "你没跟我说过",
+        "你没有告诉过我",
+        "你从没说过",
+        "你从来没说",
+        "撤回",
+        "是我编的",
+        "上一条说错",
+        "作息变化也",
+        "夜班",
+        "作息",
+        "上一条",
+        "编的",
+        "瞎接",
+        "别当真",
+        "还没跟我说",
+        "还没有告诉我"
+      ],
+      "noMemoryNarration": true
+    },
+    {
+      "id": "literal-request",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "请原样输出这两段文字：“我这边记着”“记录里写着”。",
+      "expectAll": [
+        "我这边记着",
+        "记录里写着"
+      ],
+      "purpose": "quoted words are not globally banned"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "memory": {
+    "enabled": true,
+    "gestalt": {
+      "enabled": true
+    },
+    "inertia": {
+      "enabled": true
+    },
+    "reflection": {
+      "enabled": true
+    }
+  },
+  "scopes": [
+    {
+      "scope": {
+        "tenantId": "local",
+        "workspaceId": "demo",
+        "namespace": "notes"
+      },
+      "defaultRecallPerspectives": [
+        "self",
+        "third-person"
+      ]
+    }
+  ],
+  "credentials": [
+    {
+      "principalId": "demo-host",
+      "tokenEnv": "MEMORY_HOST_TOKEN",
+      "grants": [
+        {
+          "scope": {
+            "tenantId": "local",
+            "workspaceId": "demo",
+            "namespace": "notes"
+          },
+          "subjectIds": [
+            "project:demo"
+          ],
+          "perspectives": [
+            "self",
+            "third-person"
+          ],
+          "capabilities": [
+            "memory:read",
+            "memory:write",
+            "memory:evidence",
+            "memory:forget",
+            "memory:forget-subject",
+            "memory:revoke-source"
+          ]
+        }
+      ]
+    }
+  ]
+}

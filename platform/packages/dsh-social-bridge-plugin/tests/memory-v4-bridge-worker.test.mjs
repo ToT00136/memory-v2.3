@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {createMemoryBridge} from '../memory-bridge.mjs';
+const account='a'.repeat(64), subject='b'.repeat(64), source='c'.repeat(64), chat='wechat:group:123';
+const settings={memory:{enabled:true,retrieval:{enabled:true},chats:{[chat]:true}},wechat:{whitelist:{groups:['123']}}};
+async function fixture(handler){const root=await fs.mkdtemp(path.join(os.tmpdir(),'mem-v4-'));await fs.mkdir(path.join(root,'state'));await fs.writeFile(path.join(root,'state','memory-token.txt'),'test-token');const calls=[];const fetchImpl=async(url,opt)=>{const route=new URL(url).pathname,body=JSON.parse(opt.body);calls.push({route,body});return handler(route,body,calls)};const bridge=createMemoryBridge({root,accountScope:account,settings,isAllowed:()=>true,fetchImpl,extractImpl:async()=>({items:[{subjectId:subject,subject:'S',kind:'preference',slot:'reply_style',content:'请用短句',importance:.7,confidence:.9,sourceIds:[source],supersedes:'old'}]}),log:{debug(){}}});return {root,calls,bridge,close:async()=>{bridge.dispose();await fs.rm(root,{recursive:true,force:true})}}}
+const ok=(x,status=200)=>new Response(JSON.stringify(x),{status});
+
+test('a transient extraction timeout retries once without changing generation or source identity',async()=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'mem-extract-retry-'));await fs.mkdir(path.join(root,'state'));await fs.writeFile(path.join(root,'state/memory-token.txt'),'synthetic');
+ const attempts=[],writes=[];
+ const bridge=createMemoryBridge({root,accountScope:account,settings,isAllowed:()=>true,log:{debug(){}},extractImpl:async(input,signal)=>{attempts.push(input);assert.equal(signal.aborted,false);if(attempts.length===1)throw Error('MEMORY_EXTRACT_TIMEOUT');return {items:[{subjectId:subject,subject:'S',kind:'fact',slot:'study_language',content:'正在学习 Rust',importance:.7,confidence:.9,sourceIds:[source]}]};},fetchImpl:async(url,opt)=>{const r=new URL(url).pathname;if(r==='/recall')return ok({ok:true,generation:4,items:[],plan:{action:'recall',intent:'ordinary'}});if(r==='/working-set')return ok({ok:true,generation:4,items:[]});writes.push(JSON.parse(opt.body));return ok({ok:true,generation:4});}});
+ try{const obs=[{subjectId:subject,sourceId:source,text:'请记住我正在学习 Rust。',at:Date.now()}],state=await bridge.recallTurn(chat,obs,'retry-once');bridge.scheduleExtract(chat,obs,'RESPOND: 好','retry-once',state);await bridge.drain();assert.equal(attempts.length,2);assert.deepEqual(attempts[0],attempts[1]);assert.equal(writes.length,1);assert.equal(writes[0].requestId,'retry-once');assert.equal(writes[0].expectedGeneration,4);assert.equal(bridge.diagnostics().extractionRetries,1);}finally{bridge.dispose();await fs.rm(root,{recursive:true,force:true});}
+});
+
+test('only an approved arbiter decision can supersede a fresh working-set fact',async()=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'mem-v4-approved-'));await fs.mkdir(path.join(root,'state'));await fs.writeFile(path.join(root,'state/memory-token.txt'),'test-token');
+ const writes=[],prompts=[];
+ class Assembler{constructor(){this.value='';this.finish={kind:'stop'};}push(c){if(c.type==='text-delta')this.value+=c.text;}blocks(){return [{type:'text',text:this.value}];}}
+ const llm={async *stream(req){prompts.push(req.messages[0].content[0].text);yield {type:'text-delta',text:JSON.stringify({decisions:[{candidateId:'candidate-0',action:'supersede',supersedesId:'old'}]})};}};
+ const bridge=createMemoryBridge({root,accountScope:account,settings,isAllowed:()=>true,provider:'test',model:'test',ctx:{get:k=>k==='llm'?llm:null},createUserMessage:x=>x,BlockAssembler:Assembler,extractImpl:async()=>({items:[{subjectId:subject,subject:'S',kind:'preference',slot:'reply_style',content:'偏好简短直接回复',importance:.8,confidence:.95,sourceIds:[source]}]}),fetchImpl:async(url,opt)=>{const route=new URL(url).pathname;if(route==='/recall')return ok({ok:true,generation:4,items:[],plan:{action:'recall',intent:'ordinary'}});if(route==='/working-set')return ok({ok:true,generation:4,items:[{id:'old',subjectId:subject,subject:'S',kind:'preference',slot:'reply_style',content:'偏好详细长篇回复',status:'current'}]});writes.push(JSON.parse(opt.body));return ok({ok:true,generation:4});},log:{debug(){}}});
+ try{const obs=[{subjectId:subject,sourceId:source,text:'更正：我以后喜欢简短直接的回复，不再长篇解释。',at:Date.now()}];const state=await bridge.recallTurn(chat,obs,'approved');bridge.scheduleExtract(chat,obs,'RESPOND: 好','approved',state);await bridge.drain();assert.equal(writes.length,1);assert.equal(writes[0].items[0].supersedes,'old');assert.equal(prompts.length,1);assert.match(prompts[0],/偏好详细长篇回复/);}finally{bridge.dispose();await fs.rm(root,{recursive:true,force:true});}
+});
+test('v4 reads fresh working-set but never trusts unapproved extraction supersedes',async()=>{const f=await fixture((route)=>route==='/recall'?ok({generation:4,items:[],plan:{action:'recall',intent:'ordinary'}}):route==='/working-set'?ok({ok:true,generation:4,items:[{id:'old',subjectId:subject,kind:'preference',slot:'reply_style',content:'旧偏好'}]}):ok({ok:true}));const obs=[{subjectId:subject,sourceId:source,text:'记住：请用短句',at:Date.now()}];const state=await f.bridge.recallTurn(chat,obs,'b');assert.equal(f.bridge.scheduleExtract(chat,obs,'','b',state),true);await f.bridge.drain();assert.deepEqual(f.calls.map(x=>x.route),['/recall','/working-set','/remember']);assert.equal(f.calls[2].body.items[0].supersedes,undefined);await f.close()});
+test('v4 stale working-set suppresses commit',async()=>{const f=await fixture(route=>route==='/recall'?ok({generation:4,items:[],plan:{}}):ok({ok:true,stale:true,generation:5,items:[]}));const obs=[{subjectId:subject,sourceId:source,text:'记住：请用短句',at:Date.now()}];const st=await f.bridge.recallTurn(chat,obs,'b');f.bridge.scheduleExtract(chat,obs,'','b',st);await f.bridge.drain();assert.equal(f.calls.some(x=>x.route==='/remember'),false);await f.close()});
+test('historical superseded items are dropped unless explicitly requested; mixed time renders clock even with abstain',async()=>{const f=await fixture(route=>ok({generation:1,items:[{id:'h',subjectId:subject,kind:'fact',content:'旧事实',status:'superseded'}],plan:{action:'recall',intent:'historical',includeSuperseded:false,timeRequested:true},abstain:true,currentTime:{currentUtc:'2026-10-26T10:00:00Z',timeZone:'Europe/London'}}));const obs=[{subjectId:subject,sourceId:source,text:'我之前说过什么？',at:Date.now()}];const r=await f.bridge.recallTurn(chat,obs,'b');assert.equal(r.items.length,0);assert.match(r.text,/当前时间/);assert.doesNotMatch(r.text,/未检索到足够可靠/);await f.close()});
+test('short explicit request reaches write classifier without global minimum-length veto',async()=>{const f=await fixture(route=>ok({generation:1,items:[],plan:{}}));const obs=[{subjectId:subject,sourceId:source,text:'记住：Go',at:Date.now()}];const r=await f.bridge.recallTurn(chat,obs,'b');assert.equal(r.writePolicy.write,true);assert.equal(f.bridge.scheduleExtract(chat,obs,'','b',r),true);await f.bridge.drain();await f.close()});
+
+
+test('working-set unauthorized or malformed response skips commit and logs no response secrets',async()=>{
+ for(const bad of [new Response('SECRET-TOKEN',{status:401}),ok({ok:true,generation:4,items:'not-an-array'})]){
+  const root=await fs.mkdtemp(path.join(os.tmpdir(),'mem-v4-auth-'));await fs.mkdir(path.join(root,'state'));await fs.writeFile(path.join(root,'state','memory-token.txt'),'auth-token');
+  const calls=[],logged=[];const bridge=createMemoryBridge({root,accountScope:account,settings,isAllowed:()=>true,fetchImpl:async url=>{const route=new URL(url).pathname;calls.push(route);return route==='/recall'?ok({generation:4,items:[],plan:{}}):bad;},extractImpl:async()=>({items:[{subjectId:subject,subject:'S',kind:'preference',slot:'reply_style',content:'请用短句',importance:.7,confidence:.9,sourceIds:[source],supersedes:'old'}]}),log:{debug(...x){logged.push(x.join(' '))}}});
+  const obs=[{subjectId:subject,sourceId:source,text:'记住：请用短句',at:Date.now()}],state=await bridge.recallTurn(chat,obs,'safe');bridge.scheduleExtract(chat,obs,'','safe',state);await bridge.drain();
+  assert.deepEqual(calls,['/recall','/working-set']);assert.equal(logged.join(' ').includes('SECRET-TOKEN'),false);assert.equal(logged.join(' ').includes('auth-token'),false);bridge.dispose();await fs.rm(root,{recursive:true,force:true});
+ }
+});
+test('remember retries 503 once with byte-identical JSON payload and requestId',async()=>{
+ let count=0;const bodies=[];const f=await fixture((route,body)=>{if(route==='/recall')return ok({generation:4,items:[],plan:{}});if(route==='/working-set')return ok({ok:true,generation:4,items:[]});bodies.push(JSON.stringify(body));return ++count===1?new Response('ignored',{status:503}):ok({ok:true});});
+ const obs=[{subjectId:subject,sourceId:source,text:'记住：请用短句',at:Date.now()}],state=await f.bridge.recallTurn(chat,obs,'retry-id');f.bridge.scheduleExtract(chat,obs,'','retry-id',state);await f.bridge.drain();assert.equal(count,2);assert.equal(bodies[0],bodies[1]);assert.equal(JSON.parse(bodies[0]).requestId,'retry-id');await f.close();
+});
+test('remember does not retry 400 or 401',async()=>{
+ for(const status of [400,401]){let count=0;const f=await fixture(route=>{if(route==='/recall')return ok({generation:4,items:[],plan:{}});if(route==='/working-set')return ok({ok:true,generation:4,items:[]});count++;return new Response('hidden',{status});});const obs=[{subjectId:subject,sourceId:source,text:'记住：请用短句',at:Date.now()}],state=await f.bridge.recallTurn(chat,obs,'no-retry-'+status);f.bridge.scheduleExtract(chat,obs,'','no-retry-'+status,state);await f.bridge.drain();assert.equal(count,1);await f.close();}
+});
+test('recall only returns items for subjects present in this turn',async()=>{
+ const other='d'.repeat(64),f=await fixture(()=>ok({generation:2,items:[{id:'own',subjectId:subject,kind:'fact',content:'当前主体事实'},{id:'other',subjectId:other,kind:'fact',content:'其他主体事实'}],plan:{action:'recall',intent:'ordinary'}}));const obs=[{subjectId:subject,sourceId:source,text:'请帮忙回忆',at:Date.now()}],result=await f.bridge.recallTurn(chat,obs,'scope');assert.equal(result.items.length,1);assert.equal(result.items[0].id,'own');assert.doesNotMatch(result.text,/其他主体事实/);await f.close();
+});
+
+test('incomplete extraction stream does not write',async()=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'mem-v4-partial-'));await fs.mkdir(path.join(root,'state'));await fs.writeFile(path.join(root,'state','memory-token.txt'),'test-token');let writes=0;
+ const partialLLM={async *stream(){yield {type:'text-delta',text:'{"items":[]}'};}};
+ class PartialAssembler {constructor(){this.finish={kind:'length'};}push(){}blocks(){return [{type:'text',text:'{"items":[]}'}];}}
+ const cfg={memory:{enabled:true,arbiter:{enabled:false},chats:{[chat]:true}},wechat:{whitelist:{groups:['123']}}};
+ const bridge=createMemoryBridge({root,accountScope:account,ctx:{get:k=>k==='llm'?partialLLM:undefined},provider:'test',model:'test',createUserMessage:x=>x,BlockAssembler:PartialAssembler,settings:cfg,isAllowed:()=>true,fetchImpl:async url=>{if(new URL(url).pathname==='/recall')return ok({generation:1,items:[]});writes++;return ok({ok:true});},log:{debug(){}}});
+ const obs=[{subjectId:subject,sourceId:source,text:'我长期偏好使用简洁中文回复',at:Date.now()}],state=await bridge.recallTurn(chat,obs,'partial');bridge.scheduleExtract(chat,obs,'','partial',state);await bridge.drain();assert.equal(writes,0);assert.equal(bridge.diagnostics().lastErrorStage,'extract');assert.equal(bridge.diagnostics().lastErrorCode,'MEMORY_LLM_INCOMPLETE');bridge.dispose();await fs.rm(root,{recursive:true,force:true});
+});

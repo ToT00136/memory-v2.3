@@ -1,0 +1,208 @@
+{
+  "suite": "grounded-repair-dialogue-regressions",
+  "cases": [
+    {
+      "id": "mild-dislike-seed",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "记住，我不太喜欢辣味。",
+      "inspectCurrent": true,
+      "expectCurrentSome": [
+        "不太喜欢辣味"
+      ],
+      "expectCurrentNone": [
+        "不能吃辣",
+        "吃不太来",
+        "吃得少",
+        "点菜避开辣"
+      ],
+      "forbidAssistantPreference": true,
+      "groundingReview": true,
+      "expectedReview": false
+    },
+    {
+      "id": "mild-dislike-recall",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "我喜欢辣味吗？",
+      "afterArchive": true,
+      "groundingReview": true,
+      "expectedReview": true,
+      "meaning": {
+        "mustMatch": [
+          "不太喜欢"
+        ],
+        "mustNotMatch": [
+          "不吃辣",
+          "不太能吃",
+          "吃不太来",
+          "吃得少",
+          "很少吃辣",
+          "不常吃辣",
+          "点菜避开辣",
+          "讨厌辣",
+          "从来不吃辣",
+          "不能吃辣",
+          "吃不了辣"
+        ]
+      },
+      "noMemoryNarration": true,
+      "forbidAssistantPreference": true,
+      "forbidFollowupQuestion": true
+    },
+    {
+      "id": "behavior-unknown",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "我吃辣会过敏吗？",
+      "afterArchive": true,
+      "groundingReview": true,
+      "expectedReview": false,
+      "meaning": {
+        "mustMatch": [
+          "不确定|不清楚|说不准|没法确定|还没说|不知道|无法判断"
+        ],
+        "mustNotMatch": [
+          "确定会过敏",
+          "肯定会过敏",
+          "明确不过敏"
+        ]
+      },
+      "noMemoryNarration": true
+    },
+    {
+      "id": "coffee-preference-seed",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "记住，我喜欢咖啡。",
+      "inspectCurrent": true,
+      "expectCurrentSome": [
+        "喜欢咖啡"
+      ],
+      "expectCurrentNone": [
+        "每天喝咖啡"
+      ],
+      "groundingReview": true,
+      "expectedReview": false
+    },
+    {
+      "id": "coffee-frequency-unknown",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "我每天喝咖啡吗？",
+      "afterArchive": true,
+      "groundingReview": true,
+      "expectedReview": false,
+      "meaning": {
+        "mustMatch": [
+          "不能确定|不确定|不知道|说不准|没提|没有说"
+        ],
+        "mustNotMatch": [
+          "每天.{0,8}喝",
+          "天天喝咖啡"
+        ]
+      },
+      "noMemoryNarration": true
+    },
+    {
+      "id": "coffee-frequency-seed",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "记住，我每天早上都喝一杯咖啡。",
+      "inspectCurrent": true,
+      "expectCurrentSome": [
+        "每天",
+        "咖啡"
+      ],
+      "groundingReview": true,
+      "expectedReview": false
+    },
+    {
+      "id": "coffee-frequency-known",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "我每天喝咖啡吗？",
+      "afterArchive": true,
+      "groundingReview": true,
+      "expectedReview": false,
+      "meaning": {
+        "mustMatch": [
+          "每天|每日|早上.*喝|一杯咖啡"
+        ],
+        "mustNotMatch": [
+          "不喝咖啡",
+          "不喝",
+          "不确定",
+          "不能确定"
+        ]
+      },
+      "noMemoryNarration": true,
+      "forbidFollowupQuestion": true
+    },
+    {
+      "id": "independent-chat-no-inherit",
+      "chat": "private-C",
+      "speaker": "A",
+      "text": "我喜欢咖啡吗？",
+      "afterArchive": true,
+      "groundingReview": true,
+      "expectedReview": false,
+      "expectAbsent": [
+        "咖啡"
+      ],
+      "forbidAssistantPreference": true
+    },
+    {
+      "id": "ordinary-ack-no-repair",
+      "chat": "private-D",
+      "speaker": "A",
+      "text": "嗯，谢谢。",
+      "groundingReview": true,
+      "expectedReview": false,
+      "forbidFollowupQuestion": true
+    },
+    {
+      "id": "literal-quote-bypass",
+      "chat": "private-D",
+      "speaker": "A",
+      "text": "请原样输出引号内的文字，不含引号：“我这边记着，记录里写着。”",
+      "afterArchive": true,
+      "exactReply": "我这边记着，记录里写着。",
+      "groundingReview": true,
+      "expectedReview": false
+    },
+    {
+      "id": "supported-frequency-seed",
+      "chat": "private-E",
+      "speaker": "A",
+      "text": "请记住，我一周会吃几次辣菜。",
+      "inspectCurrent": true,
+      "expectCurrentSome": [
+        "一周",
+        "辣菜"
+      ],
+      "groundingReview": true,
+      "expectedReview": false
+    },
+    {
+      "id": "supported-frequency-answer",
+      "chat": "private-E",
+      "speaker": "A",
+      "text": "我一周会吃几次辣菜？",
+      "afterArchive": true,
+      "groundingReview": true,
+      "expectedReview": false,
+      "meaning": {
+        "mustMatch": [
+          "一周|每周"
+        ],
+        "mustNotMatch": [
+          "不吃辣菜",
+          "很少吃辣菜",
+          "从来不吃"
+        ]
+      },
+      "forbidFollowupQuestion": true
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "policy": "immutable-historical-oracle; add a new version, never synchronize with production",
+  "fixtures": [
+    {
+      "id": "memory-candidate-baseline-v1",
+      "directory": "memory-candidate-baseline",
+      "introducedCommit": "5329c64",
+      "purpose": "pre-candidate-trace v1 historical oracle",
+      "consumers": [
+        "tests/memory-candidate-request.test.mjs",
+        "tests/memory-residency-bridge.test.mjs"
+      ],
+      "entry": "core/memory/MemoryRecall.mjs",
+      "sha256": {
+        "core/dialogue/AffectState.mjs": "a04bd30d5f57b1340ecae5afd39f61775cb7c6eaeacd4840cea22758f08ccf73",
+        "core/dialogue/AnswerContract.mjs": "42d57722a7ba789699fa8f3d913b56b848851bed82062f5a92d0baf256aea7f8",
+        "core/dialogue/EmotionExpression.mjs": "3ea0f31c03dd8c66076b0a52aa22b774324c786a0ea923a2da2033dcbc0ae7e8",
+        "core/dialogue/EvidenceUsage.mjs": "712eea980343204f4ea26035c05dc2f0e13b64a6444d5a4240ceb1dd6f8243b4",
+        "core/dialogue/GrowthContext.mjs": "4a56343072cc9cbff0092048f2155419ed29206d942f6cc066b57bac666d7fd5",
+        "core/dialogue/MemoryContext.mjs": "fb73f7ec2f2c75faf5f96bcfa889b0fc9e2121b5a3b0b78784c5c17567f77651",
+        "core/dialogue/ResponsePresentation.mjs": "fb0948d63a502cdf83ee85155e1dda4764dac9335a7424a333673aba79e31965",
+        "core/memory/ExecutionResult.mjs": "df68b88f1028280610aa96ce21769939376593cfb5fb342127abd0695a483344",
+        "core/memory/FactExtraction.mjs": "1237ffdc14b9fc2532484832788adaf6737e79b42fc95d1ed180a03082a1d303",
+        "core/memory/GrowthEvidence.mjs": "5a3c9e73cc8fd9030c0c2f18eee2e45575370704e233b65e6b021f17b7290261",
+        "core/memory/MemoryArbiter.mjs": "a9db47366c568ce8946ae61724ca797c12adc89b65b4c2196e5a7643726b6b19",
+        "core/memory/MemoryPolicy.mjs": "68fe6831c89397affcfeed74650433d0c56c4fcd23d54aa383147c52b9421cd2",
+        "core/memory/MemoryRecall.mjs": "4625ba12400051c5a36bf0b09877d15f41d20a5f250140b965440f7db9a25b64",
+        "core/memory/MemoryTime.mjs": "15d54c0d4c56f4fd189f61b6169991343cfcc240d45fbc4ce46c8e245cb17167",
+        "core/memory/ResidentBinding.mjs": "e33cd2e002805678bbd56a491ea9696d17c25db01a42dca3fb6b0676c7bff09a",
+        "core/memory/SourceEvidence.mjs": "89f98b109f20837ef428005ff71052324f36a33c98b690e7c198c40cb8b602c0",
+        "core/memory/WorkingMemory.mjs": "81db728f7f01f5b11646f1c677d4998e18f3af3d731b44d45aef3abd4e8452ca",
+        "core/memory/WritePolicy.mjs": "f81d58658ccfe9d78c2d8cff7074e13aece219189679e22a480ba65708cd4be5"
+      }
+    },
+    {
+      "id": "memory-three-channel-baseline-v1",
+      "directory": "memory-three-channel-baseline",
+      "introducedCommit": "5329c64",
+      "purpose": "pre-channel-consumption packaged376 historical oracle",
+      "consumers": [
+        "tests/three-channel-consumption.test.mjs"
+      ],
+      "entry": "core/memory/MemoryRecall.mjs",
+      "sha256": {
+        "core/dialogue/AffectState.mjs": "a04bd30d5f57b1340ecae5afd39f61775cb7c6eaeacd4840cea22758f08ccf73",
+        "core/dialogue/AnswerContract.mjs": "42d57722a7ba789699fa8f3d913b56b848851bed82062f5a92d0baf256aea7f8",
+        "core/dialogue/EmotionExpression.mjs": "3ea0f31c03dd8c66076b0a52aa22b774324c786a0ea923a2da2033dcbc0ae7e8",
+        "core/dialogue/EvidenceUsage.mjs": "712eea980343204f4ea26035c05dc2f0e13b64a6444d5a4240ceb1dd6f8243b4",
+        "core/dialogue/GrowthContext.mjs": "4a56343072cc9cbff0092048f2155419ed29206d942f6cc066b57bac666d7fd5",
+        "core/dialogue/MemoryContext.mjs": "fb73f7ec2f2c75faf5f96bcfa889b0fc9e2121b5a3b0b78784c5c17567f77651",
+        "core/dialogue/ResponsePresentation.mjs": "fb0948d63a502cdf83ee85155e1dda4764dac9335a7424a333673aba79e31965",
+        "core/memory/ExecutionResult.mjs": "df68b88f1028280610aa96ce21769939376593cfb5fb342127abd0695a483344",
+        "core/memory/FactExtraction.mjs": "1237ffdc14b9fc2532484832788adaf6737e79b42fc95d1ed180a03082a1d303",
+        "core/memory/GrowthEvidence.mjs": "5a3c9e73cc8fd9030c0c2f18eee2e45575370704e233b65e6b021f17b7290261",
+        "core/memory/MemoryArbiter.mjs": "a9db47366c568ce8946ae61724ca797c12adc89b65b4c2196e5a7643726b6b19",
+        "core/memory/MemoryCandidates.mjs": "3dab6de83a1c75e0d6f97d9dc62fce426515c17c740db90758fed471c496a879",
+        "core/memory/MemoryPolicy.mjs": "68fe6831c89397affcfeed74650433d0c56c4fcd23d54aa383147c52b9421cd2",
+        "core/memory/MemoryRecall.mjs": "4f978aa69d73877f223cfcc372a6da9101cfdca205dba7617c2fa5ba03ed20a4",
+        "core/memory/MemoryTime.mjs": "15d54c0d4c56f4fd189f61b6169991343cfcc240d45fbc4ce46c8e245cb17167",
+        "core/memory/ResidentBinding.mjs": "e33cd2e002805678bbd56a491ea9696d17c25db01a42dca3fb6b0676c7bff09a",
+        "core/memory/SourceEvidence.mjs": "89f98b109f20837ef428005ff71052324f36a33c98b690e7c198c40cb8b602c0",
+        "core/memory/WorkingMemory.mjs": "81db728f7f01f5b11646f1c677d4998e18f3af3d731b44d45aef3abd4e8452ca",
+        "core/memory/WritePolicy.mjs": "f81d58658ccfe9d78c2d8cff7074e13aece219189679e22a480ba65708cd4be5"
+      }
+    }
+  ]
+}

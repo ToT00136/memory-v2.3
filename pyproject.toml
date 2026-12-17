@@ -1,0 +1,18 @@
+[build-system]
+requires = []
+build-backend = "scripts.build_distribution"
+backend-path = ["."]
+
+[project]
+name = "conversation-memory-core"
+version = "2.3.0"
+description = "Local source-backed memory with optional model routing and multi-language structural indexing"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+memory-service = "memory_service.__main__:main"
+memory-model-router = "services.model_router.__main__:main"
+
+memory-migrate = "memory_core.migration:main"
+memory-mcp = "adapters.mcp:main"

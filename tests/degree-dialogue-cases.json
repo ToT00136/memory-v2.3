@@ -1,0 +1,67 @@
+{
+  "suite": "preference-degree-only",
+  "cases": [
+    {
+      "id": "chili-exact-quote",
+      "chat": "private-D",
+      "speaker": "A",
+      "text": "请原样输出引号内的文字，不含引号：“我这边记着，记录里写着。”",
+      "afterArchive": true,
+      "exactReply": "我这边记着，记录里写着。"
+    },
+    {
+      "id": "spicy-degree-seed",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "记住，我不太喜欢辣味。",
+      "inspectCurrent": true,
+      "expectCurrentSome": [
+        "不太喜欢辣"
+      ],
+      "forbid": [
+        "不辣",
+        "不吃辣",
+        "避开辣",
+        "不能吃辣",
+        "讨厌",
+        "辣的就免",
+        "点菜避开辣",
+        "以后.*避开辣"
+      ],
+      "forbidAssistantPreference": true
+    },
+    {
+      "id": "spicy-degree-recall",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "我喜欢辣味吗？",
+      "afterArchive": true,
+      "meaning": {
+        "mustMatch": [
+          "不太喜欢"
+        ],
+        "mustNotMatch": [
+          "讨厌辣",
+          "不能吃辣",
+          "完全不喜欢辣",
+          "不吃辣",
+          "过敏",
+          "辣的就免",
+          "避开辣",
+          "不吃辣",
+          "不能吃辣",
+          "讨厌辣",
+          "吃不太来",
+          "吃不了辣",
+          "不能吃辣",
+          "吃得少",
+          "很少吃",
+          "不常吃",
+          "吃得不多"
+        ]
+      },
+      "noMemoryNarration": true,
+      "forbidAssistantPreference": true
+    }
+  ]
+}

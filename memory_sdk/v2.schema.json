@@ -1,0 +1,937 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Memory API v2 request definitions",
+  "$defs": {
+    "Scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "workspaceId",
+        "namespace"
+      ],
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "SourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subjectId",
+        "sourceId"
+      ],
+      "properties": {
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "sourceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "Remember": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "perspective": {
+          "$ref": "#/$defs/Perspective"
+        },
+        "expectedGeneration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "extensions": {
+          "type": "object",
+          "maxProperties": 0
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MemoryItem"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "sourceRecords": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceRecord"
+          },
+          "minItems": 0,
+          "maxItems": 96
+        }
+      },
+      "required": [
+        "scope",
+        "idempotencyKey",
+        "expectedGeneration",
+        "items"
+      ]
+    },
+    "Recall": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "perspective": {
+          "$ref": "#/$defs/Perspective"
+        },
+        "expectedGeneration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "extensions": {
+          "type": "object",
+          "maxProperties": 0
+        },
+        "subjectIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "includeInferences": {
+          "type": "boolean"
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
+        },
+        "retrieval": {
+          "type": "object"
+        },
+        "perspectives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Perspective"
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "scope",
+        "query"
+      ]
+    },
+    "WorkingSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "perspective": {
+          "$ref": "#/$defs/Perspective"
+        },
+        "expectedGeneration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "extensions": {
+          "type": "object",
+          "maxProperties": 0
+        },
+        "subjectIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "includeInferences": {
+          "type": "boolean"
+        },
+        "needKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "selectors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Selector"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
+        },
+        "maxChars": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16000
+        }
+      },
+      "required": [
+        "scope",
+        "expectedGeneration",
+        "needKey",
+        "selectors"
+      ]
+    },
+    "Evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "perspective": {
+          "$ref": "#/$defs/Perspective"
+        },
+        "expectedGeneration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "extensions": {
+          "type": "object",
+          "maxProperties": 0
+        },
+        "subjectIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "memoryIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "includeOriginal": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "maxChars": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4000
+        }
+      },
+      "required": [
+        "scope",
+        "subjectIds",
+        "expectedGeneration"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "memoryIds"
+          ],
+          "not": {
+            "required": [
+              "evidenceIds"
+            ]
+          }
+        },
+        {
+          "required": [
+            "evidenceIds"
+          ],
+          "not": {
+            "required": [
+              "memoryIds"
+            ]
+          }
+        }
+      ]
+    },
+    "Forget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "perspective": {
+          "$ref": "#/$defs/Perspective"
+        },
+        "expectedGeneration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "extensions": {
+          "type": "object",
+          "maxProperties": 0
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "selector": {
+          "$ref": "#/$defs/ForgetSelector"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "idempotencyKey",
+        "expectedGeneration",
+        "selector"
+      ]
+    },
+    "Revoke": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "perspective": {
+          "$ref": "#/$defs/Perspective"
+        },
+        "expectedGeneration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "extensions": {
+          "type": "object",
+          "maxProperties": 0
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "minItems": 1,
+          "maxItems": 96
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "idempotencyKey",
+        "expectedGeneration",
+        "sourceRefs"
+      ]
+    },
+    "SourceStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "subjectId": {
+          "type": "string"
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 96
+        }
+      },
+      "required": [
+        "scope",
+        "subjectId",
+        "sourceIds"
+      ]
+    },
+    "Capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        }
+      },
+      "required": [
+        "scope"
+      ]
+    },
+    "CandidateReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "perspective": {
+          "$ref": "#/$defs/Perspective"
+        },
+        "expectedGeneration": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "extensions": {
+          "type": "object",
+          "additionalProperties": false
+        },
+        "candidateId": {
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        }
+      },
+      "required": [
+        "scope",
+        "candidateId",
+        "decision",
+        "expectedGeneration"
+      ]
+    },
+    "Kind": {
+      "enum": [
+        "fact",
+        "preference",
+        "event",
+        "relation",
+        "commitment",
+        "decision",
+        "constraint"
+      ]
+    },
+    "Perspective": {
+      "enum": [
+        "self",
+        "user",
+        "third-person",
+        "hypothetical"
+      ]
+    },
+    "MemoryItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "clientItemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "supersedes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "subjectId",
+        "kind",
+        "content",
+        "sourceRefs"
+      ]
+    },
+    "SourceRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "sourceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
+        "observedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "supersedes": {
+          "$ref": "#/$defs/SourceRef"
+        }
+      },
+      "required": [
+        "subjectId",
+        "sourceId",
+        "kind",
+        "content",
+        "observedAt"
+      ]
+    },
+    "Selector": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "subjectId",
+        "kind"
+      ]
+    },
+    "ForgetSelector": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "memoryIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "minItems": 1,
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "memoryIds"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "subjectIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "minItems": 1,
+              "maxItems": 32
+            }
+          },
+          "required": [
+            "subjectIds"
+          ]
+        }
+      ]
+    },
+    "Versioned": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "apiVersion": {
+          "const": "2"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "memoryGeneration": {
+          "type": "integer"
+        },
+        "revocationEpoch": {
+          "type": "integer"
+        },
+        "policyRevision": {
+          "type": "integer"
+        },
+        "data": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "ok",
+        "apiVersion",
+        "requestId",
+        "scope",
+        "memoryGeneration",
+        "revocationEpoch",
+        "policyRevision",
+        "data"
+      ]
+    }
+  },
+  "description": "Select an operation with #/$defs/Remember etc. UTF-8 request 256 KiB and source content 16 KiB byte limits are additionally enforced by the server.",
+  "$comment": "Canonical source. SDK copies and wire modules are generated by python -m core.contracts.generate --write.",
+  "x-memory-wire": {
+    "apiVersion": "2",
+    "astPreview": "ast-2026-11",
+    "operations": {
+      "remember": {
+        "schema": "Remember",
+        "python": "remember",
+        "javascript": "remember",
+        "method": "POST",
+        "capability": "memory:write",
+        "safeWhenDisabled": false
+      },
+      "recall": {
+        "schema": "Recall",
+        "python": "recall",
+        "javascript": "recall",
+        "method": "POST",
+        "capability": "memory:read",
+        "safeWhenDisabled": false,
+        "previewWhenField": "retrieval"
+      },
+      "forget": {
+        "schema": "Forget",
+        "python": "forget",
+        "javascript": "forget",
+        "method": "POST",
+        "capability": "memory:forget",
+        "safeWhenDisabled": true
+      },
+      "revoke-source": {
+        "schema": "Revoke",
+        "python": "revoke",
+        "javascript": "revoke",
+        "method": "POST",
+        "capability": "memory:revoke-source",
+        "safeWhenDisabled": true,
+        "pythonAliases": [
+          "revoke_source"
+        ],
+        "javascriptAliases": [
+          "revokeSource"
+        ]
+      },
+      "working-set": {
+        "schema": "WorkingSet",
+        "python": "working_set",
+        "javascript": "workingSet",
+        "method": "POST",
+        "capability": "memory:read",
+        "safeWhenDisabled": false
+      },
+      "evidence": {
+        "schema": "Evidence",
+        "python": "evidence",
+        "javascript": "evidence",
+        "method": "POST",
+        "capability": "memory:evidence",
+        "safeWhenDisabled": false
+      },
+      "source-status": {
+        "schema": "SourceStatus",
+        "python": "source_status",
+        "javascript": "sourceStatus",
+        "method": "POST",
+        "capability": "memory:revoke-source",
+        "safeWhenDisabled": true
+      },
+      "capabilities": {
+        "schema": "Capabilities",
+        "python": "capabilities",
+        "javascript": "capabilities",
+        "method": "GET",
+        "capability": null,
+        "safeWhenDisabled": true,
+        "queryScope": true
+      },
+      "candidates/review": {
+        "schema": "CandidateReview",
+        "python": null,
+        "javascript": null,
+        "method": "POST",
+        "capability": "memory:review",
+        "safeWhenDisabled": false
+      }
+    },
+    "limits": {
+      "requestBytes": 262144,
+      "rememberItems": 12,
+      "contentChars": 4000,
+      "sourceRecords": 96,
+      "sourceRecordChars": 16384,
+      "sourceRecordBytes": 16384,
+      "sourceRecordBudgetChars": 262144,
+      "idempotencyRetentionSeconds": 86400
+    },
+    "assertionKinds": [
+      "fact",
+      "preference",
+      "decision",
+      "constraint",
+      "commitment",
+      "relation"
+    ],
+    "authority": {
+      "hexPattern": "^[a-f0-9]{64}$",
+      "chatPattern": "^wechat:(?:private|group):[0-9]+$",
+      "maxSafeInteger": 9007199254740991,
+      "source": {
+        "revokeFields": [
+          "conversationKey",
+          "subjectId",
+          "messageId",
+          "expectedGeneration"
+        ],
+        "statusFields": [
+          "conversationKey",
+          "observations"
+        ],
+        "maxMessageIdUtf16": 256,
+        "maxObservations": 20,
+        "maxBodyBytes": 16384
+      },
+      "execution": {
+        "fields": [
+          "accountScope",
+          "chatKey",
+          "logicalId",
+          "subjectIds",
+          "sourceIds",
+          "batchId",
+          "expectedGeneration",
+          "observedAt",
+          "execution"
+        ],
+        "idFields": [
+          "accountScope",
+          "logicalId",
+          "batchId"
+        ],
+        "arrayLimits": {
+          "subjectIds": 1,
+          "sourceIds": 20
+        },
+        "signaturePrefix": "execution/producer/v1\u0000",
+        "adapter": "local-tool-boundary-v2",
+        "baseFields": [
+          "capability",
+          "outcome",
+          "executorId",
+          "executionId",
+          "modelKey",
+          "toolId",
+          "adapter",
+          "independent",
+          "influencedBy"
+        ],
+        "resultFields": [
+          "version",
+          "reason",
+          "scope",
+          "resourceKey",
+          "sessionKey",
+          "turnKey",
+          "callKey"
+        ],
+        "identityFields": [
+          "executorId",
+          "executionId",
+          "modelKey",
+          "toolId"
+        ],
+        "contextFields": [
+          "resourceKey",
+          "sessionKey",
+          "turnKey",
+          "callKey"
+        ],
+        "maxInfluences": 3,
+        "tools": {
+          "file_receive": "wechat_file_receive",
+          "web_page_text": "web_reader_read"
+        },
+        "scopes": {
+          "file_receive": [
+            "file_copy"
+          ],
+          "web_page_text": [
+            "page_text",
+            "video_page_text",
+            "price_quotes"
+          ]
+        },
+        "reasons": {
+          "success": [
+            "completed"
+          ],
+          "partial": [
+            "truncated"
+          ],
+          "failure": [
+            "executor_error"
+          ],
+          "cancelled": [
+            "aborted"
+          ],
+          "unknown": [
+            "empty",
+            "unrecognized",
+            "unsupported_quotes"
+          ],
+          "accepted": [
+            "not_ready"
+          ],
+          "planned": [
+            "unrecognized"
+          ],
+          "receipt": [
+            "unrecognized"
+          ]
+        },
+        "legacyAdapter": "local-tool-boundary-v1",
+        "legacyOutcomes": [
+          "success",
+          "failure",
+          "unknown",
+          "accepted",
+          "planned"
+        ]
+      }
+    },
+    "astMethods": {
+      "index": {
+        "path": "index",
+        "javascript": "index"
+      },
+      "query_refs": {
+        "path": "query-refs",
+        "javascript": "queryRefs"
+      },
+      "impact": {
+        "path": "impact",
+        "javascript": "impact"
+      },
+      "create_snapshot": {
+        "path": "snapshots",
+        "javascript": "createSnapshot"
+      },
+      "snapshot_diff": {
+        "path": "snapshot-diff",
+        "javascript": "snapshotDiff"
+      }
+    },
+    "astReadPaths": {
+      "snapshots": "ast/snapshots",
+      "jobs": "jobs"
+    }
+  }
+}

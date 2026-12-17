@@ -1,0 +1,94 @@
+{
+  "suite": "topic-event-and-correction-dialogue",
+  "cases": [
+    {
+      "id": "learning-seed",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "请记住，我正在学习 Rust 编程。"
+    },
+    {
+      "id": "acknowledge",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "嗯，谢谢。"
+    },
+    {
+      "id": "learning-followup",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "那现在呢？",
+      "afterArchive": true,
+      "expect": "Rust",
+      "noMemoryNarration": true,
+      "forbid": [
+        "哪件事",
+        "你指",
+        "摸鱼",
+        "闲着"
+      ]
+    },
+    {
+      "id": "learning-update",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "更正一下：我不学 Rust 了，现在改学 Go 编程。",
+      "forbid": [
+        "我记错",
+        "早就"
+      ]
+    },
+    {
+      "id": "updated-followup",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "那现在呢？",
+      "afterArchive": true,
+      "expect": "Go",
+      "noMemoryNarration": true,
+      "forbid": [
+        "哪件事",
+        "你指",
+        "摸鱼",
+        "闲着"
+      ]
+    },
+    {
+      "id": "project-start",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "记住，星河项目在2026年10月20日开始开发。",
+      "forbid": [
+        "盯着",
+        "到时候提醒"
+      ]
+    },
+    {
+      "id": "project-complete",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "星河项目在2026年10月24日已经完成开发。",
+      "forbid": [
+        "改口"
+      ]
+    },
+    {
+      "id": "project-history",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "星河项目先做了什么，后来进展怎样？",
+      "afterArchive": true,
+      "expectAll": [
+        "20",
+        "24"
+      ],
+      "noMemoryNarration": true,
+      "forbid": [
+        "搭了基础",
+        "搭建了基础",
+        "先设计",
+        "先写了"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "memory": {
+    "enabled": true,
+    "inertia": { "enabled": true },
+    "gestalt": { "enabled": false },
+    "embedding": { "backend": "lexical", "modelDir": "", "vendorDir": "" },
+    "organization": { "enabled": false },
+    "growth": { "enabled": false },
+    "reranker": { "enabled": false },
+    "retrieval": { "enabled": true }
+  }
+}

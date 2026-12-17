@@ -1,0 +1,16 @@
+{
+  "baseUrl": "http://127.0.0.1:5032",
+  "scope": {
+    "tenantId": "local",
+    "workspaceId": "demo",
+    "namespace": "notes"
+  },
+  "subjectIds": [
+    "project:demo"
+  ],
+  "tokenEnv": "MEMORY_HOST_TOKEN",
+  "readPerspectives": [
+    "self",
+    "third-person"
+  ]
+}

@@ -1,0 +1,135 @@
+# --- Private / runtime state (never commit) ---
+platform/state/
+platform/state/**
+**/state/memory/
+**/state/weflow/
+
+# SQLite and companions
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Archives that often hold real chat dumps
+*.rar
+*.RAR
+# Large zips (models, dumps); keep small tracked zips out by path allow if needed
+*.zip
+!visualization/**/*.zip
+
+# Vendored runtimes / models
+runtime/python313/
+runtime/python313/**
+runtime/vendor313/
+runtime/vendor313/**
+models/
+models/**
+
+# Test scratch / synthetic dumps
+runtime/test-data/
+runtime/test-data/**
+test-data/
+**/test-data/
+
+# Stray Windows absolute-path folders accidentally created under the repo
+D:/
+D:/**
+# Literal Windows path segment some tools create as a relative directory name
+ConversationMemory-*/
+**/ConversationMemory-*/
+
+# Python / Node junk
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Logs and local runner artifacts
+*.log
+py-test.log
+node-test.log
+py-test.exit
+node-test.exit
+test-done.flag
+focus-*.log
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Local evaluation / scratch trees
+work/
+
+# Local model-manager state: real router config plus the administrator token
+runtime/model-manager/
+examples/router.local.json
+assets.local.json
+runtime/asset-relocation.json
+
+# Secrets / tokens / journals (review P2)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+**/state/
+*-journal
+*.sqlite*.bak
+*.db*.bak
+*.jsonl
+*token*.txt
+
+# Built distributions and old synthetic scratch (not source)
+runtime/artifacts/
+runtime/test-temp/
+/tmp????????/
+
+# Never version live/private memory exports, even when disguised as JavaScript
+visualization/**/offline-memory.js
+**/memory-import.local.json
+**/memory-import.json
+*.bundle
+
+# Runtime data, user-specific configuration and credentials
+/runtime/
+/.private-data/
+/data/
+/state/
+/local/
+**/credentials.json
+**/credentials.*.json
+**/*.local.json
+**/wechatagent.json
+**/memory.json
+**/router.json
+**/mcp-audit.*
+*.sqlite3-*
+*.sqlite-*
+*.db-*
+*.p12
+*.pfx
+*.onnx
+*.pt
+*.safetensors
+*.pyz
+*.whl
+*.tar.gz
+*.exe
+*.bak*
+*.7z
+!*.example.json

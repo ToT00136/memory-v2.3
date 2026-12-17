@@ -1,0 +1,15 @@
+{
+  "memory": {"enabled": true},
+  "scopes": [{
+    "scope": {"tenantId": "local", "workspaceId": "demo", "namespace": "code"},
+    "ast": {"enabled": true, "repos": [{"repoId": "demo", "root": "examples/code_demo"}]}
+  }],
+  "credentials": [{
+    "principalId": "demo-host", "tokenEnv": "MEMORY_HOST_TOKEN",
+    "grants": [{
+      "scope": {"tenantId": "local", "workspaceId": "demo", "namespace": "code"},
+      "subjectIds": ["repo:demo"], "repoIds": ["demo"], "perspectives": ["self"],
+      "capabilities": ["memory:read", "memory:evidence", "memory:original", "memory:revoke-source", "ast:read", "ast:index", "ast:snapshot", "jobs:read"]
+    }]
+  }]
+}

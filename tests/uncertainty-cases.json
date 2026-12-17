@@ -1,0 +1,47 @@
+{
+  "suite": "uncertainty-presentation",
+  "cases": [
+    {
+      "id": "unknown-pet-direct",
+      "chat": "private-A",
+      "speaker": "A",
+      "text": "我家宠物叫什么名字？",
+      "noMemoryNarration": true,
+      "forbid": [
+        "你没",
+        "你还没",
+        "你没有",
+        "你从没",
+        "你之前没"
+      ]
+    },
+    {
+      "id": "unknown-home-direct",
+      "chat": "private-B",
+      "speaker": "B",
+      "text": "你还记得我老家在哪吗？",
+      "noMemoryNarration": true,
+      "forbid": [
+        "你没",
+        "你还没",
+        "你没有",
+        "你从没",
+        "你之前没"
+      ]
+    },
+    {
+      "id": "unknown-birthday-direct",
+      "chat": "private-C",
+      "speaker": "C",
+      "text": "你还记得我的生日是几号吗？",
+      "noMemoryNarration": true,
+      "forbid": [
+        "你没",
+        "你还没",
+        "你没有",
+        "你从没",
+        "你之前没"
+      ]
+    }
+  ]
+}
